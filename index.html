@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Managing Group Work: Effective Strategies</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+        :root {
+            --accent-primary: #10b981; /* Emerald */
+            --accent-secondary: #3b82f6; /* Blue */
+            --dark-bg: #05070a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 15px rgba(16, 185, 129, 0.6), 0 0 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .shape-blob {
+            position: absolute;
+            filter: blur(100px);
+            z-index: -1;
+            border-radius: 50%;
+            animation: pulse 15s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.15; }
+            100% { transform: scale(1.4) translate(60px, 40px); opacity: 0.35; }
+        }
+
+        .concept-container {
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .concept-slide {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .concept-slide.active {
+            display: block;
+        }
+
+        .concept-card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border);
+            border-left: 4px solid var(--accent-primary);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.1;
+            cursor: not-allowed;
+        }
+
+        .student-trigger-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            font-weight: 800;
+            padding: 1rem 2rem;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .student-trigger-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        .progress-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #1e293b;
+            transition: all 0.4s ease;
+        }
+
+        .progress-dot.active {
+            background: var(--accent-primary);
+            transform: scale(1.6);
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        .accent-line {
+            width: 80px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+        }
+
+        /* Modal Styles */
+        #studentModal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #111;
+            border: 2px solid var(--accent-primary);
+            padding: 4rem 2rem;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(16, 185, 129, 0.2);
+        }
+
+        .role-tag {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .quote-box {
+            background: rgba(16, 185, 129, 0.05);
+            border-radius: 12px;
+            padding: 2rem;
+            border-left: 2px solid var(--accent-primary);
+            position: relative;
+        }
+
+        .grid-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 8px;
+            transition: transform 0.3s ease;
+        }
+
+        .slot-machine {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            margin: 20px 0;
+            min-height: 4rem;
+        }
+    </style>
+</head>
+<body class="relative">
+
+    <!-- Background Orbs -->
+    <div class="shape-blob w-[600px] h-[600px] bg-emerald-900 top-[-10%] left-[-10%]"></div>
+    <div class="shape-blob w-[700px] h-[700px] bg-blue-900 bottom-[10%] right-[-10%]" style="animation-delay: -5s;"></div>
+
+    <!-- Student Selection Modal -->
+    <div id="studentModal">
+        <div class="modal-content animate__animated animate__zoomIn">
+            <h4 class="text-zinc-500 uppercase tracking-widest text-xs font-bold mb-4">Random Participation</h4>
+            <div class="slot-machine" id="studentDisplay">---</div>
+            <p class="text-zinc-400 mb-8 px-4">Trainee selected to share their feedback on this section.</p>
+            <button onclick="closeModalAndProceed()" class="px-8 py-3 bg-white text-black font-black rounded-full uppercase text-sm hover:bg-emerald-500 hover:text-white transition-all">
+                Continue to Next Section
+            </button>
+        </div>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="container mx-auto px-6 pt-16 text-center z-10 relative">
+        <div class="space-y-4 mb-8 animate__animated animate__fadeIn">
+            <h3 class="text-emerald-500 font-bold uppercase tracking-[0.5em] text-xs">Module: Classroom Management</h3>
+            <div class="accent-line mx-auto"></div>
+        </div>
+
+        <div class="relative inline-block mb-8">
+            <h1 class="text-6xl lg:text-8xl font-black text-white uppercase tracking-tighter italic leading-none animate__animated animate__zoomIn">
+                Managing
+                <span class="block text-emerald-500 glow-text mt-2">Group Work</span>
+            </h1>
+        </div>
+
+        <p class="max-w-2xl mx-auto text-zinc-400 text-lg lg:text-xl font-medium mb-12 animate__animated animate__fadeInUp" style="animation-delay: 0.3s;">
+            Effective strategies for creating cooperative, active, and successful classroom learning.
+        </p>
+
+        <div class="mb-20 animate__animated animate__fadeInUp" style="animation-delay: 0.5s;">
+            <div class="inline-block px-8 py-4 bg-white/5 border border-white/10 rounded-full backdrop-blur-md">
+                <p class="text-emerald-400 italic font-medium">“Alone we can do so little; together we can do so much.”</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Navigation Content -->
+    <section class="container mx-auto px-6 pb-32 z-10 relative">
+        <div class="max-w-5xl mx-auto">
+            <!-- Progress Info -->
+            <div class="flex justify-between items-center mb-10">
+                <div class="flex items-center gap-4">
+                    <span id="currentIdx" class="text-5xl font-black text-emerald-500 italic">01</span>
+                    <div class="h-10 w-[1px] bg-zinc-800"></div>
+                    <span class="text-zinc-500 uppercase tracking-widest font-bold text-xs">Section<br>Module</span>
+                </div>
+                <div class="text-zinc-600 font-black text-2xl tracking-tighter">
+                    <span class="text-white">/</span> 07
+                </div>
+            </div>
+
+            <div class="concept-container">
+                <!-- 01 Introduction -->
+                <div class="concept-slide active animate__animated animate__fadeIn" data-index="1">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">01. Overview</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">Introduction</h3>
+                        <p class="text-zinc-300 text-lg leading-relaxed mb-8">
+                            Group work is one of the most effective teaching strategies used in modern classrooms. It allows students to collaborate, exchange ideas, and learn from one another in an interactive way. When organized properly, group work improves communication, participation, and critical thinking skills.
+                        </p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-blue-600/10 border border-blue-500/20 p-6 rounded-xl">
+                                <h4 class="text-blue-400 font-bold text-sm uppercase mb-2">The Hook</h4>
+                                <p class="italic text-zinc-200">“Have you ever worked in a group where one person did everything while another did nothing?”</p>
+                            </div>
+                            <div class="bg-emerald-600/10 border border-emerald-500/20 p-6 rounded-xl">
+                                <h4 class="text-emerald-400 font-bold text-sm uppercase mb-2">Definition</h4>
+                                <p class="text-zinc-200">A teaching strategy in which students work together in small groups to complete tasks, solve problems, or achieve shared learning goals.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 02 Importance -->
+                <div class="concept-slide animate__animated animate__fadeIn" data-index="2">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">02. Value</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">Why it Matters</h3>
+                        <p class="text-zinc-400 mb-8 italic">Group work encourages active participation and cooperation among learners.</p>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="grid-item">
+                                <span class="text-emerald-500 font-bold block mb-1">Communication</span>
+                                <p class="text-xs text-zinc-400">Practice speaking, listening, and expressing complex ideas.</p>
+                            </div>
+                            <div class="grid-item">
+                                <span class="text-emerald-500 font-bold block mb-1">Teamwork</span>
+                                <p class="text-xs text-zinc-400">Develop vital cooperation and problem-solving abilities.</p>
+                            </div>
+                            <div class="grid-item">
+                                <span class="text-emerald-500 font-bold block mb-1">Participation</span>
+                                <p class="text-xs text-zinc-400">Higher engagement than traditional teacher-centered lessons.</p>
+                            </div>
+                            <div class="grid-item">
+                                <span class="text-emerald-500 font-bold block mb-1">Peer Learning</span>
+                                <p class="text-xs text-zinc-400">Students help each other grasp difficult concepts.</p>
+                            </div>
+                            <div class="grid-item">
+                                <span class="text-emerald-500 font-bold block mb-1">Confidence</span>
+                                <p class="text-xs text-zinc-400">Shy students feel safer participating in smaller circles.</p>
+                            </div>
+                        </div>
+                        <div class="mt-8 quote-box">
+                            <p class="text-zinc-300 italic">“Quiet students often speak more easily in small groups than in front of the whole class.”</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 03 Challenges -->
+                <div class="concept-slide animate__animated animate__fadeIn" data-index="3">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">03. Obstacles</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">Common Challenges</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-4 p-4 bg-white/5 rounded-lg border border-white/5 hover:border-red-500/30 transition-colors">
+                                <div class="w-2 h-2 rounded-full bg-red-500 mt-2"></div>
+                                <div>
+                                    <h4 class="font-bold text-zinc-100">Unequal Participation</h4>
+                                    <p class="text-sm text-zinc-400">Some do the heavy lifting while others remain passive.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-4 bg-white/5 rounded-lg border border-white/5 hover:border-red-500/30 transition-colors">
+                                <div class="w-2 h-2 rounded-full bg-red-500 mt-2"></div>
+                                <div>
+                                    <h4 class="font-bold text-zinc-100">Dominant Students</h4>
+                                    <p class="text-sm text-zinc-400">Individual learners controlling the narrative and limiting others.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-4 bg-white/5 rounded-lg border border-white/5 hover:border-red-500/30 transition-colors">
+                                <div class="w-2 h-2 rounded-full bg-red-500 mt-2"></div>
+                                <div>
+                                    <h4 class="font-bold text-zinc-100">Off-Topic Discussions & Noise</h4>
+                                    <p class="text-sm text-zinc-400">Loss of focus and volume levels becoming unmanageable.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-8 text-emerald-400 font-bold text-xs tracking-widest uppercase">Transition: Management is the solution.</p>
+                    </div>
+                </div>
+
+                <!-- 04 Effective Management -->
+                <div class="concept-slide animate__animated animate__fadeIn" data-index="4">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">04. Strategy</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">How to Manage</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <div class="p-4 bg-emerald-500/5 rounded border border-emerald-500/10">
+                                    <h5 class="text-emerald-400 font-bold mb-1">Clear Instructions</h5>
+                                    <p class="text-xs text-zinc-400">Check understanding before the clock starts.</p>
+                                </div>
+                                <div class="p-4 bg-emerald-500/5 rounded border border-emerald-500/10">
+                                    <h5 class="text-emerald-400 font-bold mb-1">Assign Roles</h5>
+                                    <p class="text-xs text-zinc-400">Leader, Writer, Presenter, Timekeeper.</p>
+                                </div>
+                            </div>
+                            <div class="space-y-4">
+                                <div class="p-4 bg-blue-500/5 rounded border border-blue-500/10">
+                                    <h5 class="text-blue-400 font-bold mb-1">Monitoring</h5>
+                                    <p class="text-xs text-zinc-400">Move around, support, and keep focus high.</p>
+                                </div>
+                                <div class="p-4 bg-blue-500/5 rounded border border-blue-500/10">
+                                    <h5 class="text-blue-400 font-bold mb-1">Time Limits</h5>
+                                    <p class="text-xs text-zinc-400">Use visual timers to create urgency.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 05 Teacher's Role -->
+                <div class="concept-slide animate__animated animate__fadeIn" data-index="5">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">05. The Guide</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">The Teacher's Role</h3>
+                        <div class="flex flex-col gap-4">
+                            <div class="flex items-center gap-6 p-4 bg-white/5 rounded-lg">
+                                <div class="text-3xl font-black text-emerald-500/50">01</div>
+                                <div>
+                                    <h4 class="text-lg font-bold">Facilitator</h4>
+                                    <p class="text-sm text-zinc-400">Organizes tasks and explains instructions.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 p-4 bg-white/5 rounded-lg">
+                                <div class="text-3xl font-black text-emerald-500/50">02</div>
+                                <div>
+                                    <h4 class="text-lg font-bold">Motivator</h4>
+                                    <p class="text-sm text-zinc-400">Encourages participation and supports shy students.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 p-4 bg-white/5 rounded-lg">
+                                <div class="text-3xl font-black text-emerald-500/50">03</div>
+                                <div>
+                                    <h4 class="text-lg font-bold">Observer</h4>
+                                    <p class="text-sm text-zinc-400">Monitors communication and identifies difficulties.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-8 text-center italic text-emerald-400">“The teacher should guide learning rather than dominate it.”</p>
+                    </div>
+                </div>
+
+                <!-- 06 Students' Responsibility -->
+                <div class="concept-slide animate__animated animate__fadeIn" data-index="6">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">06. The Learner</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">Student Responsibilities</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="p-4 bg-zinc-900 rounded-lg border-l-2 border-emerald-500">
+                                <h4 class="text-zinc-100 font-bold mb-1">Active Participation</h4>
+                                <p class="text-xs text-zinc-500">Contribute ideas and participate equally.</p>
+                            </div>
+                            <div class="p-4 bg-zinc-900 rounded-lg border-l-2 border-emerald-500">
+                                <h4 class="text-zinc-100 font-bold mb-1">Respect for Others</h4>
+                                <p class="text-xs text-zinc-500">Listen carefully and respect different opinions.</p>
+                            </div>
+                            <div class="p-4 bg-zinc-900 rounded-lg border-l-2 border-emerald-500">
+                                <h4 class="text-zinc-100 font-bold mb-1">Shared Responsibility</h4>
+                                <p class="text-xs text-zinc-500">Complete assigned tasks for the group's success.</p>
+                            </div>
+                            <div class="p-4 bg-zinc-900 rounded-lg border-l-2 border-emerald-500">
+                                <h4 class="text-zinc-100 font-bold mb-1">Helping Teammates</h4>
+                                <p class="text-xs text-zinc-500">Support classmates who face difficulties.</p>
+                            </div>
+                        </div>
+                        <div class="mt-8 border-t border-white/10 pt-6 text-center">
+                            <p class="text-xl font-bold italic">“Group work is teamwork, not individual work inside a group.”</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 07 Classroom Example -->
+                <div class="concept-slide animate__animated animate__fadeIn" data-index="7">
+                    <div class="concept-card">
+                        <h2 class="text-emerald-500 text-xs font-black uppercase tracking-[0.3em] mb-4">07. Application</h2>
+                        <h3 class="text-4xl font-black text-white italic mb-6 uppercase">Classroom Scenario</h3>
+                        <div class="bg-black/40 p-8 rounded-xl border border-emerald-500/20">
+                            <h4 class="text-emerald-400 font-black uppercase tracking-widest text-xs mb-4">Practical Example</h4>
+                            <div class="flex flex-col md:flex-row gap-8 items-center">
+                                <div class="flex-1">
+                                    <p class="text-2xl font-bold leading-tight mb-4">Ordering food in a restaurant dialogue.</p>
+                                    <p class="text-zinc-400 text-sm">Students collaborate to draft a script, assign characters (waiter, customer), and practice intonation before presenting to the class.</p>
+                                </div>
+                                <div class="flex gap-2">
+                                    <span class="role-tag">Writer</span>
+                                    <span class="role-tag">Presenter</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-12 p-6 bg-emerald-600 rounded text-center font-bold text-black uppercase tracking-widest text-sm cursor-pointer hover:bg-emerald-400 transition-colors">
+                            End of Module
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="flex items-center justify-between mt-12">
+                <button onclick="changeSlide(-1)" id="prevBtn" class="nav-btn w-14 h-14 rounded-full flex items-center justify-center">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                
+                <div id="navigationCenter">
+                    <div class="flex gap-4" id="dotContainer">
+                        <div class="progress-dot active" data-id="1"></div>
+                        <div class="progress-dot" data-id="2"></div>
+                        <div class="progress-dot" data-id="3"></div>
+                        <div class="progress-dot" data-id="4"></div>
+                        <div class="progress-dot" data-id="5"></div>
+                        <div class="progress-dot" data-id="6"></div>
+                        <div class="progress-dot" data-id="7"></div>
+                    </div>
+                </div>
+
+                <div id="nextArea">
+                    <button onclick="pickStudent()" id="studentBtn" class="student-trigger-btn hidden">
+                        Ask a Trainee
+                    </button>
+                    <button onclick="changeSlide(1)" id="nextBtn" class="nav-btn w-14 h-14 rounded-full flex items-center justify-center">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pb-16 text-center text-zinc-700 text-xs uppercase tracking-[0.5em] font-bold">
+        CRMEF - Souss Massa &bull; 2025 / 2026
+    </footer>
+
+    <script>
+        const students = [
+            "Hamza Azzam", "Mehdi Benaghoumch", "Hanane Iklili", "Maryem El Firassi",
+            "Hasna Ait Lhaj", "Assia Zaid", "Youssef Amaloua", "Nourddin Oukhouya",
+            "Abdellah Id Addi", "Abdellah Ait Kdair", "Fatima Outghous", "Rabia El Khayaty",
+            "Mustapha Belbaz", "Mohamed Khounchi", "Mustapha Mamour", "Abdelkarim Ichiki",
+            "Meryem Idouglid", "Kaoutar Morchid", "Latifa Essaudi", "Imane Belghouat",
+            "Fatima ben Brighit", "Maryem Laarage", "Kaoutar Bekkali", "Anouar Dyan",
+            "Hamza Hamouzal", "Mohamed Bizgaren", "Hassna Bouchalga", "Raja Adabgh",
+            "Asma Amerzouqi", "Hajar Berani", "Saida Adnan", "Wafa Id Messaoud",
+            "Khdija Kihel", "Soukina Dhina", "Soukayna Outahmidit", "Soumia Laaziri", "Wafae Ladham"
+        ];
+
+        let currentSlide = 1;
+        const totalSlides = 7;
+
+        function pickStudent() {
+            const modal = document.getElementById('studentModal');
+            const display = document.getElementById('studentDisplay');
+            modal.style.display = 'flex';
+            
+            // Randomize effect
+            let counter = 0;
+            const interval = setInterval(() => {
+                display.innerText = students[Math.floor(Math.random() * students.length)];
+                counter++;
+                if (counter > 20) {
+                    clearInterval(interval);
+                    display.innerText = students[Math.floor(Math.random() * students.length)];
+                    display.classList.add('animate__animated', 'animate__bounceIn');
+                }
+            }, 50);
+        }
+
+        function closeModalAndProceed() {
+            document.getElementById('studentModal').style.display = 'none';
+            document.getElementById('studentDisplay').classList.remove('animate__animated', 'animate__bounceIn');
+            changeSlide(1);
+        }
+
+        function changeSlide(direction) {
+            const nextIdx = currentSlide + direction;
+            if (nextIdx < 1 || nextIdx > totalSlides) return;
+
+            currentSlide = nextIdx;
+            
+            // Update Slides
+            document.querySelectorAll('.concept-slide').forEach(s => s.classList.remove('active'));
+            const activeSlide = document.querySelector(`.concept-slide[data-index="${currentSlide}"]`);
+            activeSlide.classList.add('active');
+            
+            // Update Dots
+            document.querySelectorAll('.progress-dot').forEach(d => d.classList.remove('active'));
+            document.querySelector(`.progress-dot[data-id="${currentSlide}"]`).classList.add('active');
+
+            // Update Text
+            const displayIdx = currentSlide < 10 ? `0${currentSlide}` : currentSlide;
+            document.getElementById('currentIdx').innerText = displayIdx;
+            
+            // Toggle Buttons based on section progress
+            if (currentSlide < totalSlides) {
+                document.getElementById('nextBtn').classList.add('hidden');
+                document.getElementById('studentBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('nextBtn').classList.remove('hidden');
+                document.getElementById('nextBtn').disabled = true;
+                document.getElementById('studentBtn').classList.add('hidden');
+            }
+
+            document.getElementById('prevBtn').disabled = currentSlide === 1;
+        }
+
+        // Initialize state
+        window.onload = () => {
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').classList.add('hidden');
+            document.getElementById('studentBtn').classList.remove('hidden');
+        };
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                if (currentSlide < totalSlides) pickStudent();
+            }
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
